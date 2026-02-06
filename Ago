@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Question</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            position: relative;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .question {
+            font-size: 3em;
+            color: #ff0000;
+            font-weight: bold;
+            margin-bottom: 50px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            height: 100px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #00b894, #00cec9);
+            color: white;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-no {
+            background: linear-gradient(45deg, #ff7675, #d63031);
+            color: white;
+            position: absolute;
+            transition: all 0.3s ease;
+        }
+
+        /* صفحة النجاح */
+        .success-page {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .success-text {
+            font-size: 4em;
+            color: white;
+            font-weight: bold;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 2em;
+            animation: float 4s ease-in infinite;
+            opacity: 0;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .visible {
+            display: flex !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الصفحة الرئيسية -->
+    <div class="container" id="mainPage">
+        <h1 class="question">Can you be my Valentine? ❤️</h1>
+        
+        <div class="buttons-container" id="buttonsContainer">
+            <button class="btn btn-yes" id="yesBtn" onclick="showSuccess()">Yes</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+    </div>
+
+    <!-- صفحة النجاح -->
+    <div class="success-page" id="successPage">
+        <div class="hearts" id="heartsContainer"></div>
+        <h1 class="success-text">Yaaa I knew it! 🎉❤️</h1>
+        <p style="color: white; font-size: 1.5em; margin-top: 20px;">Happy Valentine's Day!</p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const container = document.querySelector('.container');
+        const yesBtn = document.getElementById('yesBtn');
+
+        // جعل زر No يهرب من الماوس
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('touchstart', moveButton);
+
+        function moveButton(e) {
+            e.preventDefault();
+            
+            // الحصول على أبعاد النافذة والزر
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+            
+            // حساب المسافة الآمنة من زر Yes
+            const yesRect = yesBtn.getBoundingClientRect();
+            const safeDistance = 150; // المسافة الآمنة بين الزرين
+            
+            let randomX, randomY;
+            let attempts = 0;
+            let validPosition = false;
+            
+            // محاولة إيجاد موقع بعيد عن زر Yes
+            while (!validPosition && attempts < 50) {
+                randomX = Math.random() * (windowWidth - btnWidth - 40) + 20;
+                randomY = Math.random() * (windowHeight - btnHeight - 40) + 20;
+                
+                // حساب المسافة بين الموقع الجديد وزر Yes
+                const distance = Math.sqrt(
+                    Math.pow(randomX - yesRect.left, 2) + 
+                    Math.pow(randomY - yesRect.top, 2)
+                );
+                
+                if (distance > safeDistance) {
+                    validPosition = true;
+                }
+                attempts++;
+            }
+            
+            // تطبيق الحركة
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.zIndex = '1000';
+            
+            // إضافة تأثير دوران عشوائي
+            const rotation = Math.random() * 20 - 10;
+            noBtn.style.transform = `rotate(${rotation}deg)`;
+        }
+
+        // عند الضغط على No (إذا تم الإمساك به)
+        noBtn.addEventListener('click', function() {
+            moveButton({preventDefault: () => {}});
+        });
+
+        // عرض صفحة النجاح
+        function showSuccess() {
+            document.getElementById('mainPage').classList.add('hidden');
+            const successPage = document.getElementById('successPage');
+            successPage.classList.remove('hidden');
+            successPage.classList.add('visible');
+            
+            // إنشاء قلوب متحركة
+            createHearts();
+        }
+
+        // إنشاء قلوب متحركة
+        function createHearts() {
+            const heartsContainer = document.getElementById('heartsContainer');
+            const heartSymbols = ['❤️', '💖', '💕', '💗', '💝', '💘'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.className = 'heart';
+                heart.innerHTML = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                heart.style.fontSize = (Math.random() * 2 + 1) + 'em';
+                heartsContainer.appendChild(heart);
+                
+                // إزالة القلب بعد انتهاء الأنيميشن
+                setTimeout(() => {
+                    heart.remove();
+                }, 4000);
+            }, 300);
+        }
+
+        // منع النقر بزر الماوس الأيمن على No (لمنع خداع)
+        noBtn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            moveButton({preventDefault: () => {}});
+        });
+    </script>
+
+</body>
+</html>
